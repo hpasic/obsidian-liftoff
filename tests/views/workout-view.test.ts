@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WorkspaceLeaf } from "obsidian";
+import { notices } from "../mocks/obsidian";
 import type LiftOffPlugin from "../../src/main";
 import { WorkoutView } from "../../src/views/workout-view";
 import { DEFAULT_SETTINGS, type ActiveWorkout, type Exercise, type Workout } from "../../src/types";
@@ -16,6 +17,7 @@ afterEach(async () => {
 });
 
 function setup(exercises: Exercise[] = [], history: Workout[] = [], startedTimerIndices?: number[]) {
+	notices.length = 0;
 	const plugin = {
 		settings: { ...DEFAULT_SETTINGS, holdBufferSeconds: 0, exerciseLibrary: [] },
 		workoutStore: {
@@ -448,6 +450,22 @@ async function finish(root: HTMLElement) {
 }
 
 describe("WorkoutView finish", () => {
+	it.each([false, true])("keeps PRs in the saved summary while hidePR is %s", async (hidePR) => {
+		const history: Workout[] = [{
+			type: "workout", template: null, date: "2026-09-20", start: "12:00", end: "13:00", duration: 60,
+			exercises: [{ name: "Bench", sets: [{ weight: 80, reps: 5, unit: "kg", completed: true }] }],
+		}];
+		const bench = exercise("Bench");
+		bench.sets[0] = { weight: 100, reps: 5, unit: "kg", completed: false };
+		const { root, plugin } = setup([bench], history);
+		plugin.settings.hidePR = hidePR;
+		click(root, ".ln-set-check");
+		await finish(root);
+		expect(notices.at(-1)?.message).toBe(hidePR ? "Workout saved!" : "Workout saved! 🏆 1 PR");
+		const summary = plugin.workoutStore.saveWorkout.mock.calls[0]![1] as string;
+		expect(summary).toContain("- **PRs**: 🏆 Bench (Weight PR, 1RM PR, Volume PR)");
+	});
+
 	it("saves summary volume in the settings unit when rows use another unit", async () => {
 		const bench = exercise("Bench");
 		bench.sets = [{ weight: 50, reps: 5, unit: "kg", completed: false }];

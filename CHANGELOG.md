@@ -2,6 +2,10 @@
 
 All notable changes to LiftOff. Newest first; each release has a `## <version> - <date>` section, which is also what the plugin shows in "What's new" after an update.
 
+## 0.7.2 - 2026-12-16
+
+- New setting **Hide personal record notifications** (off by default). It hides the 🏆 badge on sets and the PR count in the "Workout saved!" message. PRs are still saved in your workout note. Thanks to [@mw07c6](https://github.com/mw07c6) for the idea and the code.
+
 ## 0.7.1 - 2026-11-18
 
 - Styling cleanup for the exercise history link and list, so the plugin passes Obsidian's style checks. Nothing changes in how they work.
