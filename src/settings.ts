@@ -105,7 +105,7 @@ export class LiftOffSettingTab extends PluginSettingTab {
 				items: [
 					{
 						name: "Hide personal record notifications",
-						desc: "If personal record popup notifications for exercises shall be hidden",
+						desc: "Hide the trophy badge on sets and the record count in the save message. Records are still saved in the workout note.",
 						control: { type: "toggle", key: "hidePR" },
 					},
 				],
@@ -312,16 +312,17 @@ export class LiftOffSettingTab extends PluginSettingTab {
 						}
 					})
 			);
-			
+
+		new Setting(containerEl).setName("Miscellaneous").setHeading();
+
 		new Setting(containerEl)
 			.setName("Hide personal record notifications")
-			.setDesc("If personal record popup notifications for exercises shall be hidden")
+			.setDesc("Hide the trophy badge on sets and the record count in the save message. Records are still saved in the workout note.")
 			.addToggle((toggle) =>
 				toggle.setValue(this.plugin.settings.hidePR).onChange(async (value) => {
 					this.plugin.settings.hidePR = value;
 					await this.plugin.saveSettings();
 				})
 			);
-		
 	}
 }

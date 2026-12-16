@@ -109,8 +109,10 @@ export class Modal {
 	onClose(): void {}
 }
 
+export const notices: Notice[] = [];
+
 export class Notice {
-	constructor(public message: string) {}
+	constructor(public message: string) { notices.push(this); }
 }
 
 export function setIcon(el: HTMLElement, icon: string): void {

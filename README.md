@@ -89,6 +89,8 @@ Configure workout and template folders, default weight unit, rest timer presets,
 
 After an update, LiftOff shows what's new since the version you last used on that device. Turn this off with **Show what's new after updates**. The full history is in [CHANGELOG.md](CHANGELOG.md).
 
+**Hide personal record notifications** turns off the trophy badge and PR count in the save message, while PRs are still saved in the note.
+
 ![Settings](screenshots/settings.png)
 
 ## Installation

@@ -44,3 +44,27 @@ describe("what's new setting", () => {
 	});
 });
 
+describe("personal record notifications setting", () => {
+	it("is default-off and declared in the Miscellaneous group", () => {
+		const { plugin, tab } = setup();
+		expect(plugin.settings.hidePR).toBe(false);
+		const miscellaneous = tab.getSettingDefinitions().find(
+			(definition) => definition.type === "group" && definition.heading === "Miscellaneous"
+		);
+		expect(miscellaneous).toMatchObject({
+			items: [{
+				name: "Hide personal record notifications",
+				control: { type: "toggle", key: "hidePR" },
+			}],
+		});
+	});
+
+	it("stores booleans and ignores non-booleans", async () => {
+		const { plugin, tab } = setup();
+		await tab.setControlValue("hidePR", true);
+		expect(plugin.settings.hidePR).toBe(true);
+		await tab.setControlValue("hidePR", "false");
+		expect(plugin.settings.hidePR).toBe(true);
+	});
+});
+

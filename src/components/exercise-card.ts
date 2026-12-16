@@ -38,7 +38,6 @@ export class ExerciseCard {
 	private historyBests: PRBests;
 	private bests: PRBests;
 	private prKindsByIndex: Map<number, PRKind[]> = new Map();
-	private hidePRNotifications: boolean;
 
 	constructor(
 		parentEl: HTMLElement,
@@ -53,8 +52,6 @@ export class ExerciseCard {
 		this.expanded = true;
 		this.containerEl = parentEl.createDiv({ cls: "ln-exercise-card" });
 		this.setsContainerEl = null!;
-		
-		this.hidePRNotifications = this.settings.hidePR;
 
 		this.render();
 	}
@@ -416,10 +413,10 @@ export class ExerciseCard {
 						if (updatedSet.completed) {
 							const prs = detectPRs(updatedSet, this.bests);
 
-							if (prs.length > 0 && !this.hidePRNotifications) {
+							if (prs.length > 0) {
 								this.prKindsByIndex.set(i, prs);
-								row.showPR(prs);
 								applyToBests(updatedSet, this.bests);
+								if (!this.settings.hidePR) row.showPR(prs);
 							}
 							this.callbacks.onSetCompleted?.(updatedSet);
 						} else {
@@ -443,7 +440,7 @@ export class ExerciseCard {
 			this.setRows.push(row);
 
 			const existingPr = this.prKindsByIndex.get(i);
-			if (existingPr && existingPr.length > 0) {
+			if (existingPr && existingPr.length > 0 && !this.settings.hidePR) {
 				row.showPR(existingPr);
 			}
 		}

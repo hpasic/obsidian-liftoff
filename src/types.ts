@@ -84,7 +84,7 @@ export interface LiftOffSettings {
 	/** Open "What's new" after an update. */
 	showWhatsNew: boolean;
 	exerciseLibrary: ExerciseLibraryEntry[];
-	/** Show / hide reached PRs in workouts */
+	/** Hide the PR badge on set rows and the PR count in the save notice. */
 	hidePR: boolean;
 }
 
@@ -100,5 +100,5 @@ export const DEFAULT_SETTINGS: LiftOffSettings = {
 	keepScreenAwake: true,
 	showWhatsNew: true,
 	exerciseLibrary: [],
-	hidePR: false
+	hidePR: false,
 };

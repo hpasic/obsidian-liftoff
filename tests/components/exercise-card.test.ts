@@ -339,6 +339,49 @@ describe("ExerciseCard duration set operations", () => {
 });
 
 describe("ExerciseCard", () => {
+	it("hides the PR badge when personal record notifications are disabled", () => {
+		const settings = { ...SETTINGS, hidePR: true };
+		const data = exercise("Bench Press");
+		data.sets[0] = { ...workoutSet(), weight: 100, reps: 5 };
+		const card = new ExerciseCard(document.body, data, null, settings, EMPTY_BESTS,
+			{ onExerciseChanged: vi.fn() });
+		click(card.getRootEl(), ".ln-set-check");
+		expect(card.getRootEl().querySelector(".ln-pr-badge")).toBeNull();
+		card.destroy();
+	});
+
+	it("reads personal record notification changes from an open card", () => {
+		const settings = { ...SETTINGS, hidePR: false };
+		const data = exercise("Bench Press");
+		data.sets = [100, 110, 120].map((weight) => ({ ...workoutSet(), weight, reps: 5 }));
+		const card = new ExerciseCard(document.body, data, null, settings, EMPTY_BESTS,
+			{ onExerciseChanged: vi.fn() });
+		const rows = card.getRootEl().querySelectorAll(".ln-set-check");
+		rows[0]!.click();
+		expect(card.getRootEl().querySelectorAll(".ln-pr-badge")).toHaveLength(1);
+		settings.hidePR = true;
+		rows[1]!.click();
+		expect(card.getRootEl().querySelectorAll(".ln-pr-badge")).toHaveLength(1);
+		settings.hidePR = false;
+		rows[2]!.click();
+		expect(card.getRootEl().querySelectorAll(".ln-pr-badge")).toHaveLength(2);
+		card.destroy();
+	});
+
+	it("absorbs a hidden PR before an equal completed set", () => {
+		const settings = { ...SETTINGS, hidePR: true };
+		const data = exercise("Bench Press");
+		data.sets = [100, 100].map((weight) => ({ ...workoutSet(), weight, reps: 5 }));
+		const card = new ExerciseCard(document.body, data, null, settings, EMPTY_BESTS,
+			{ onExerciseChanged: vi.fn() });
+		const rows = card.getRootEl().querySelectorAll(".ln-set-check");
+		rows[0]!.click();
+		settings.hidePR = false;
+		rows[1]!.click();
+		expect(card.getRootEl().querySelector(".ln-pr-badge")).toBeNull();
+		card.destroy();
+	});
+
 	it("shows Rep PR for bodyweight sets and absorbs it before a later tie", () => {
 		const data = exercise("Pull-ups");
 		data.sets = [8, 8, 9].map((reps) => ({ ...workoutSet(), weight: 0, reps }));
